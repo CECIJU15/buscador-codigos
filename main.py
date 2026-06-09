@@ -4,32 +4,29 @@ import sqlite3
 app = FastAPI()
 
 @app.get("/")
-def inicio():
-    return {"estado":"activo"}
+def home():
+    return {"estado": "activo"}
 
 @app.get("/buscar")
 def buscar(codigo: str):
-
-    conn = sqlite3.connect("codigos.db")
+    conn = sqlite3.connect("ensapack.db")
     cur = conn.cursor()
 
     cur.execute("""
-    SELECT archivo, carpeta, id_original
-    FROM codigos
-    WHERE codigo = ?
+        SELECT archivo, carpeta, id_original
+        FROM codigos
+        WHERE codigo = ?
     """, (codigo,))
 
-    dato = cur.fetchone()
-
+    data = cur.fetchone()
     conn.close()
 
-    if dato:
-
+    if data:
         return {
             "codigo": codigo,
-            "archivo": dato[0],
-            "carpeta": dato[1],
-            "id": dato[2]
+            "archivo": data[0],
+            "carpeta": data[1],
+            "id_original": data[2]
         }
 
-    return {"resultado":"No encontrado"}
+    return {"error": "No encontrado"}
